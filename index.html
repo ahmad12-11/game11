@@ -20,7 +20,7 @@
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
-const $=id=>document.getElementById(id),LANES=[-1,0,1];let state='menu',last=0,elapsed=0,distance=0,coins=0,lane=1,playerY=0,vy=0,slide=0,items=[],spawn=0,speed=1,shield=0,magnet=0,shake=0,best=+(localStorage.neonBest||0),bankCoins=+(localStorage.neonCoins||0),flash=0,nearMiss=0,combo=1,comboTimer=0,particles=[],world=0;
+const $=id=>document.getElementById(id),LANES=[-1,0,1];let state='menu',last=0,elapsed=0,distance=0,coins=0,lane=1,laneVisual=0,laneVelocity=0,playerY=0,vy=0,slide=0,slideBlend=0,landingPulse=0,items=[],spawn=0,speed=1,shield=0,magnet=0,shake=0,best=+(localStorage.neonBest||0),bankCoins=+(localStorage.neonCoins||0),flash=0,nearMiss=0,combo=1,comboTimer=0,particles=[],world=0;
 $('best').textContent=best+' m';$('coins').textContent=bankCoins;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 function stage(){return Math.min(5,Math.floor(elapsed/60)+1)}
@@ -59,11 +59,11 @@ if(Math.random()<.10+ n*.002)add('power',Math.floor(rand(0,3)),.05,Math.random()
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1100)}
 function hit(){if(shield>0){shield=0;toast('SHIELD SAVED YOU!');flash=1;burst(laneX(lane,1),H*.82,'#50f6ed',24);return}shake=.9;burst(laneX(lane,1),H*.82,'#ff4e9b',28);state='over';best=Math.max(best,Math.floor(distance));localStorage.neonBest=best;$('best').textContent=best+' m';$('resultTitle').textContent=elapsed>=300?'METRO MASTER!':'WIPEOUT!';$('resultText').textContent='You survived '+fmt(elapsed)+' · '+Math.floor(distance)+' m · '+coins+' coins. '+(elapsed>=300?'You conquered all five stages!':'The metro gets tougher every stage. Try again!');$('over').classList.remove('hidden')}
 function fmt(t){let s=Math.floor(t);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function update(dt){if(state!=='playing')return;elapsed+=dt;
+function update(dt){if(state!=='playing')return;const previousY=playerY;laneVelocity=(lane-laneVisual)*Math.min(1,dt*14);laneVisual+=(lane-laneVisual)*(1-Math.exp(-dt*14));slideBlend+=((slide>0?1:0)-slideBlend)*(1-Math.exp(-dt*18));landingPulse=Math.max(0,landingPulse-dt*3.8);elapsed+=dt;
 if(comboTimer>0)comboTimer-=dt;else combo=1;
 for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);if(elapsed>=300){elapsed=300;state='over';$('resultTitle').textContent='FIVE STAGES. LEGEND.';$('resultText').textContent='You conquered all five stages! Distance: '+Math.floor(distance)+' m · Coins this run: '+coins+' · Saved wallet: '+bankCoins+'.';$('over').classList.remove('hidden');return}
 let n=stage();speed=1.0+(n-1)*.48+((elapsed%60)/60)*.32;distance+=dt*speed*18;spawn-=dt;if(spawn<=0){spawnWave();spawn=Math.max(.34,1.12-(n-1)*.15)*rand(.78,1.12)}
-if(playerY>0||vy>0){playerY+=vy*dt;vy-=1500*dt;if(playerY<=0){playerY=0;vy=0}}if(slide>0)slide=Math.max(0,slide-dt);if(shield>0)shield=Math.max(0,shield-dt);if(magnet>0)magnet=Math.max(0,magnet-dt);
+if(playerY>0||vy>0){playerY+=vy*dt;vy-=1500*dt;if(playerY<=0){playerY=0;vy=0;if(previousY>0)landingPulse=1}}if(slide>0)slide=Math.max(0,slide-dt);if(shield>0)shield=Math.max(0,shield-dt);if(magnet>0)magnet=Math.max(0,magnet-dt);
 // More forgiving, type-specific collision volumes. Objects are checked across a
 // short depth window so fast stages cannot skip over a collision between frames.
 function collectCoin(o,magnetPickup=false){
@@ -119,7 +119,7 @@ for(let o of items){
 items=items.filter(o=>o.z<1.16&&!o.hit);shake=Math.max(0,shake-dt*2);flash=Math.max(0,flash-dt*2);
 $('distance').textContent=Math.floor(distance)+' m';$('coins').textContent=bankCoins;$('combo').textContent='×'+combo;$('clock').textContent=fmt(elapsed)+' / 05:00';$('stageLabel').textContent='STAGE '+String(n).padStart(2,'0')+' · '+stageName(n);$('progressBar').style.width=(elapsed/300*100)+'%';$('shield').textContent='◇ SHIELD '+(shield>0?Math.ceil(shield)+'s':'—');$('magnet').textContent='✦ MAGNET '+(magnet>0?Math.ceil(magnet)+'s':'—');
 }
-function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function move(d){if(state!=='playing')return;lane=clamp(lane+d,0,2)}
 function jump(){if(state==='playing'&&playerY===0&&slide<=0){vy=610}}
 function duck(){if(state==='playing'&&playerY<10)slide=.65}
@@ -250,9 +250,9 @@ function make3DItem(o){
  }
  g.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});return g;
 }
-function draw3D(){
- if(!renderer3D)return;worldClock+=.016;const palettes=[{bg:0x081426,fog:0x081426,road:0x17283b,cyan:0x35eaff,pink:0xff3d9b},{bg:0x21132b,fog:0x21132b,road:0x30203a,cyan:0xffc857,pink:0xff4e9b},{bg:0x071c2d,fog:0x071c2d,road:0x12364a,cyan:0x35f2d0,pink:0x348cff},{bg:0x200e36,fog:0x200e36,road:0x302044,cyan:0x9d5cff,pink:0xff4e9b},{bg:0x241329,fog:0x241329,road:0x382033,cyan:0xff4e9b,pink:0xffd66b}];const pal=palettes[stage()-1];scene3D.background.setHex(pal.bg);scene3D.fog.color.setHex(pal.fog);road3D.material.color.setHex(pal.road);stageLightCyan.color.setHex(pal.cyan);stageLightPink.color.setHex(pal.pink);
- player3D.position.x=(lane-1)*2.25;player3D.position.y=playerY/95+(slide>0?-.48:0)+((playerY===0&&slide<=0)?Math.abs(Math.sin(worldClock*12))*.045:0);player3D.scale.y=slide>0?.68:1;const running=playerY===0&&slide<=0;playerArms3D.forEach((a,i)=>a.rotation.x=running?Math.sin(worldClock*12+i*Math.PI)*.58:0);playerLegs3D.forEach((l,i)=>l.rotation.x=running?Math.sin(worldClock*12+i*Math.PI)*.72:0);
+function draw3D(dt=1/60){
+ if(!renderer3D)return;worldClock+=dt;const palettes=[{bg:0x081426,fog:0x081426,road:0x17283b,cyan:0x35eaff,pink:0xff3d9b},{bg:0x21132b,fog:0x21132b,road:0x30203a,cyan:0xffc857,pink:0xff4e9b},{bg:0x071c2d,fog:0x071c2d,road:0x12364a,cyan:0x35f2d0,pink:0x348cff},{bg:0x200e36,fog:0x200e36,road:0x302044,cyan:0x9d5cff,pink:0xff4e9b},{bg:0x241329,fog:0x241329,road:0x382033,cyan:0xff4e9b,pink:0xffd66b}];const pal=palettes[stage()-1];scene3D.background.setHex(pal.bg);scene3D.fog.color.setHex(pal.fog);road3D.material.color.setHex(pal.road);stageLightCyan.color.setHex(pal.cyan);stageLightPink.color.setHex(pal.pink);
+ const running=playerY===0&&slideBlend<.08;const jumpHeight=playerY/95;const runBob=running?Math.abs(Math.sin(worldClock*12))*.045:0;player3D.position.x=(laneVisual-1)*2.25;player3D.position.y=jumpHeight-slideBlend*.42+runBob+landingPulse*.09;player3D.scale.y=1-slideBlend*.32-landingPulse*.12;player3D.rotation.z=clamp(-laneVelocity*1.9,-.22,.22);player3D.rotation.x=slideBlend*.16-jumpHeight*.045;playerArms3D.forEach((a,i)=>{const side=i===0?-1:1;const swing=running?Math.sin(worldClock*12+i*Math.PI)*.58:0;const airborne=jumpHeight>.12;a.rotation.x=swing+(airborne?-.9:0)+slideBlend*.65;a.rotation.z=side*(.28+(airborne?.35:0)-slideBlend*.12)});playerLegs3D.forEach((l,i)=>{const swing=running?Math.sin(worldClock*12+i*Math.PI)*.72:0;l.rotation.x=swing+(jumpHeight>.12?-.65:0)-slideBlend*.35});
  camera3D.position.x+=(player3D.position.x*.12-camera3D.position.x)*.035;camera3D.lookAt(player3D.position.x*.12,1.1,-10);
  const live=new Set(items);
  for(const [item,mesh] of obstacleMeshes3D){if(!live.has(item)){obstacle3D.remove(mesh);mesh.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}});obstacleMeshes3D.delete(item)}}
