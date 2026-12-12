@@ -64,10 +64,35 @@ if(comboTimer>0)comboTimer-=dt;else combo=1;
 for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);if(elapsed>=300){elapsed=300;state='over';$('resultTitle').textContent='FIVE STAGES. LEGEND.';$('resultText').textContent='You conquered all five stages! Distance: '+Math.floor(distance)+' m · Coins this run: '+coins+' · Saved wallet: '+bankCoins+'.';$('over').classList.remove('hidden');return}
 let n=stage();speed=1.0+(n-1)*.48+((elapsed%60)/60)*.32;distance+=dt*speed*18;spawn-=dt;if(spawn<=0){spawnWave();spawn=Math.max(.34,1.12-(n-1)*.15)*rand(.78,1.12)}
 if(playerY>0||vy>0){playerY+=vy*dt;vy-=1500*dt;if(playerY<=0){playerY=0;vy=0}}if(slide>0)slide=Math.max(0,slide-dt);if(shield>0)shield=Math.max(0,shield-dt);if(magnet>0)magnet=Math.max(0,magnet-dt);
-for(let o of items){o.z+=dt*(.34+speed*.10);if(o.z>.82&&!o.hit&&o.lane===lane){if(o.type==='coin'||o.type==='power'||(magnet>0&&o.type==='coin')){o.hit=true;if(o.type==='coin'){coins+=combo;bankCoins+=combo;localStorage.neonCoins=bankCoins;$('coins').textContent=bankCoins;combo=Math.min(9,combo+1);comboTimer=2.4;burst(laneX(o.lane,o.z),yAt(o.z),'#ffd66b',7);}else if(o.power==='shield'){shield=8;toast('SHIELD · 8 SECONDS');burst(laneX(lane,o.z),yAt(o.z),'#50f6ed',16)}else{magnet=9;toast('COIN MAGNET · 9 SECONDS');burst(laneX(lane,o.z),yAt(o.z),'#50f6ed',16)}}else if(o.z<1.08){let safe=(o.type==='barrier'&&playerY>42)||(o.type==='sign'&&slide>0)||(o.type==='train'&&playerY>90);if(!safe)hit();else{o.hit=true;nearMiss++}}}}
-if(magnet>0)for(let o of items)if(o.type==='coin'&&!o.hit&&Math.abs(o.z-.9)<.20){o.hit=true;coins+=combo;bankCoins+=combo;localStorage.neonCoins=bankCoins;$('coins').textContent=bankCoins;combo=Math.min(9,combo+1);comboTimer=2.4;burst(laneX(o.lane,o.z),yAt(o.z),'#ffd66b',5)}
-items=items.filter(o=>o.z<1.2&&!o.hit);shake=Math.max(0,shake-dt*2);flash=Math.max(0,flash-dt*2);
-$('distance').textContent=Math.floor(distance)+' m';$('coins').textContent=coins;$('combo').textContent='×'+combo;$('clock').textContent=fmt(elapsed)+' / 05:00';$('stageLabel').textContent='STAGE '+String(n).padStart(2,'0')+' · '+stageName(n);$('progressBar').style.width=(elapsed/300*100)+'%';$('shield').textContent='◇ SHIELD '+(shield>0?Math.ceil(shield)+'s':'—');$('magnet').textContent='✦ MAGNET '+(magnet>0?Math.ceil(magnet)+'s':'—');
+// More forgiving, type-specific collision volumes. Objects are checked across a
+// short depth window so fast stages cannot skip over a collision between frames.
+function collectCoin(o,magnetPickup=false){
+ o.hit=true;coins+=combo;bankCoins+=combo;localStorage.neonCoins=bankCoins;
+ $('coins').textContent=bankCoins;combo=Math.min(9,combo+1);comboTimer=2.4;
+ burst(laneX(o.lane,o.z),yAt(o.z),'#ffd66b',magnetPickup?5:9);
+}
+function collectPower(o){
+ o.hit=true;
+ if(o.power==='shield'){shield=8;toast('SHIELD · 8 SECONDS')}
+ else{magnet=9;toast('COIN MAGNET · 9 SECONDS')}
+ burst(laneX(o.lane,o.z),yAt(o.z),'#50f6ed',18);
+}
+for(let o of items){
+ o.z+=dt*(.34+speed*.10);
+ if(o.hit)continue;
+ const sameLane=Math.abs(o.lane-lane)<.42;
+ // Pickups have a slightly generous collection radius; hazards use a tighter one.
+ if(sameLane&&o.type==='coin'&&o.z>=.76&&o.z<=.99){collectCoin(o);continue}
+ if(sameLane&&o.type==='power'&&o.z>=.78&&o.z<=.98){collectPower(o);continue}
+ if(o.type==='coin'&&magnet>0&&Math.abs(o.z-.89)<.22){collectCoin(o,true);continue}
+ if(!sameLane||o.z<.86||o.z>.985)continue;
+ // Each obstacle has its own believable clearance requirement.
+ const safe=(o.type==='barrier'&&playerY>58)||(o.type==='sign'&&slide>.12);
+ if(safe){o.hit=true;nearMiss++;burst(laneX(o.lane,o.z),yAt(o.z),'#50f6ed',5)}
+ else{ o.hit=true;hit(); }
+}
+items=items.filter(o=>o.z<1.16&&!o.hit);shake=Math.max(0,shake-dt*2);flash=Math.max(0,flash-dt*2);
+$('distance').textContent=Math.floor(distance)+' m';$('coins').textContent=bankCoins;$('combo').textContent='×'+combo;$('clock').textContent=fmt(elapsed)+' / 05:00';$('stageLabel').textContent='STAGE '+String(n).padStart(2,'0')+' · '+stageName(n);$('progressBar').style.width=(elapsed/300*100)+'%';$('shield').textContent='◇ SHIELD '+(shield>0?Math.ceil(shield)+'s':'—');$('magnet').textContent='✦ MAGNET '+(magnet>0?Math.ceil(magnet)+'s':'—');
 }
 function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function move(d){if(state!=='playing')return;lane=clamp(lane+d,0,2)}
