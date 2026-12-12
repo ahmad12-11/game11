@@ -155,6 +155,67 @@ function init3D(){
   const wm=new THREE.MeshBasicMaterial({color:i%2?0x42eafa:0xff4e9b});
   for(let row=0;row<Math.floor(h/.7);row++)for(let col=0;col<2;col++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.025),wm);win.position.set(building.position.x+(col?w*.22:-w*.22),.45+row*.65,building.position.z+1.27+(i%3)*.15);scene3D.add(win)}
  }
+ // Rich metro-station environment: side walls, tiled panels, pillars, beams,
+ // illuminated route signs, vents, cables and platform lamps.
+ const wallMat=new THREE.MeshStandardMaterial({color:0x182b40,metalness:.35,roughness:.72});
+ const tileMat=new THREE.MeshStandardMaterial({color:0x29435a,metalness:.25,roughness:.65});
+ const pillarMat=new THREE.MeshStandardMaterial({color:0x43596d,metalness:.72,roughness:.3});
+ const darkMetal=new THREE.MeshStandardMaterial({color:0x101d2b,metalness:.8,roughness:.35});
+ const accentMats=[];
+ for(const side of [-1,1]){
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(.38,5.8,116),wallMat);
+  wall.position.set(side*5.35,2.45,-39);wall.receiveShadow=true;scene3D.add(wall);
+  const lower=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,116),tileMat);
+  lower.position.set(side*5.12,.62,-39);scene3D.add(lower);
+  for(let i=0;i<22;i++){
+   const z=12-i*5.1;
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.035,1.55,3.9),new THREE.MeshStandardMaterial({color:i%2?0x203b53:0x29475e,metalness:.25,roughness:.55}));
+   panel.position.set(side*5.13,2.45,z);scene3D.add(panel);
+   const pillar=new THREE.Mesh(new THREE.BoxGeometry(.62,5.3,.72),pillarMat);
+   pillar.position.set(side*4.85,2.6,z-1.9);pillar.castShadow=true;scene3D.add(pillar);
+   const base=new THREE.Mesh(new THREE.BoxGeometry(.82,.24,.9),darkMetal);
+   base.position.set(side*4.85,.14,z-1.9);scene3D.add(base);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.08,1.25),new THREE.MeshBasicMaterial({color:i%2?0x42eafa:0xff4e9b}));
+   lamp.position.set(side*4.82,4.9,z-1.9);scene3D.add(lamp);
+   if(i%2===0){
+    const windowPanel=new THREE.Mesh(new THREE.BoxGeometry(.045,.72,1.45),new THREE.MeshBasicMaterial({color:0x16394d}));
+    windowPanel.position.set(side*5.105,3.35,z);scene3D.add(windowPanel);
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.055,1.25),new THREE.MeshBasicMaterial({color:0x50f6ed}));
+    stripe.position.set(side*5.07,3.35,z);scene3D.add(stripe);
+   }
+  }
+ }
+ // Repeating ceiling trusses and suspended light strips add depth overhead.
+ for(let i=0;i<13;i++){
+  const z=13-i*8.7;
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(11,.22,.28),darkMetal);
+  beam.position.set(0,5.55,z);scene3D.add(beam);
+  for(const x of [-4.2,-2.1,0,2.1,4.2]){
+   const cable=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.05,6),darkMetal);
+   cable.position.set(x,5.05,z);scene3D.add(cable);
+  }
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(3.8,.07,.42),new THREE.MeshBasicMaterial({color:i%2?0x42eafa:0xff4e9b}));
+  strip.position.set(0,5.38,z);scene3D.add(strip);accentMats.push(strip.material);
+ }
+ // Route boards and overhead station signs on both sides.
+ for(const side of [-1,1])for(let i=0;i<7;i++){
+  const z=8-i*14;
+  const board=new THREE.Mesh(new THREE.BoxGeometry(1.7,.72,.12),new THREE.MeshStandardMaterial({color:0x071725,metalness:.55,roughness:.3,emissive:0x062536,emissiveIntensity:.8}));
+  board.position.set(side*4.55,4.15,z);scene3D.add(board);
+  const face=new THREE.Mesh(new THREE.BoxGeometry(1.48,.48,.035),new THREE.MeshBasicMaterial({color:0x50f6ed}));
+  face.position.set(side*4.55,4.15,z+.08);scene3D.add(face);accentMats.push(face.material);
+  for(let j=0;j<3;j++){
+   const mark=new THREE.Mesh(new THREE.BoxGeometry(.18,.045,.018),new THREE.MeshBasicMaterial({color:j===0?0xffd66b:0x123b4b}));
+   mark.position.set(side*4.55-.42+j*.3,4.15,z+.105);scene3D.add(mark);
+  }
+ }
+ // Cable conduits and platform-edge warning lights.
+ for(const side of [-1,1]){
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,112,8),darkMetal);
+  pipe.rotation.x=Math.PI/2;pipe.position.set(side*4.55,4.55,-39);scene3D.add(pipe);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.09,.045,112),new THREE.MeshBasicMaterial({color:0xffc84b}));
+  edge.position.set(side*4.35,.055,-39);scene3D.add(edge);
+ }
  player3D=new THREE.Group();
  const mat=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.5});
  const jacket=new THREE.Mesh(new THREE.BoxGeometry(.72,.92,.42),mat(0xf33d91,.2));jacket.position.y=1.25;jacket.castShadow=true;player3D.add(jacket);
