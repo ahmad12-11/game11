@@ -81,15 +81,40 @@ for(let o of items){
  o.z+=dt*(.34+speed*.10);
  if(o.hit)continue;
  const sameLane=Math.abs(o.lane-lane)<.42;
- // Pickups have a slightly generous collection radius; hazards use a tighter one.
+
+ // 3D mode uses world-space depth, matching the rendered runner and obstacles.
+ if(renderer3D){
+  const worldZ=-30+o.z*35, runnerZ=5;
+  const scale=.48+o.z*.68;
+  const depthByType={train:2.7,barrier:.8,sign:.18,coin:.12,power:.8};
+  const halfDepth=(depthByType[o.type]||.8)*scale*.5;
+  const runnerHalfDepth=.38;
+  const depthGap=Math.abs(worldZ-runnerZ);
+  if(o.type==='coin'||o.type==='power'){
+   const pickupRange=halfDepth+runnerHalfDepth+.42;
+   if(sameLane&&depthGap<=pickupRange){
+    if(o.type==='coin')collectCoin(o);else collectPower(o);
+    continue;
+   }
+   if(o.type==='coin'&&magnet>0&&sameLane&&depthGap<2.4){collectCoin(o,true);continue}
+   continue;
+  }
+  const touching=depthGap<=halfDepth+runnerHalfDepth;
+  if(!sameLane||!touching)continue;
+  const safe=(o.type==='barrier'&&playerY>105)||(o.type==='sign'&&slide>.12);
+  if(safe){o.hit=true;nearMiss++;burst(laneX(o.lane,o.z),yAt(o.z),'#50f6ed',5)}
+  else{o.hit=true;hit()}
+  continue;
+ }
+
+ // Screen-space collision for the 2D fallback.
  if(sameLane&&o.type==='coin'&&o.z>=.76&&o.z<=.99){collectCoin(o);continue}
  if(sameLane&&o.type==='power'&&o.z>=.78&&o.z<=.98){collectPower(o);continue}
  if(o.type==='coin'&&magnet>0&&Math.abs(o.z-.89)<.22){collectCoin(o,true);continue}
  if(!sameLane||o.z<.86||o.z>.985)continue;
- // Each obstacle has its own believable clearance requirement.
  const safe=(o.type==='barrier'&&playerY>58)||(o.type==='sign'&&slide>.12);
  if(safe){o.hit=true;nearMiss++;burst(laneX(o.lane,o.z),yAt(o.z),'#50f6ed',5)}
- else{ o.hit=true;hit(); }
+ else{o.hit=true;hit()}
 }
 items=items.filter(o=>o.z<1.16&&!o.hit);shake=Math.max(0,shake-dt*2);flash=Math.max(0,flash-dt*2);
 $('distance').textContent=Math.floor(distance)+' m';$('coins').textContent=bankCoins;$('combo').textContent='×'+combo;$('clock').textContent=fmt(elapsed)+' / 05:00';$('stageLabel').textContent='STAGE '+String(n).padStart(2,'0')+' · '+stageName(n);$('progressBar').style.width=(elapsed/300*100)+'%';$('shield').textContent='◇ SHIELD '+(shield>0?Math.ceil(shield)+'s':'—');$('magnet').textContent='✦ MAGNET '+(magnet>0?Math.ceil(magnet)+'s':'—');
