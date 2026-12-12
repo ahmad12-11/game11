@@ -262,7 +262,7 @@ function draw3D(dt=1/60){
  const live=new Set(items);
  for(const [item,mesh] of obstacleMeshes3D){if(!live.has(item)){obstacle3D.remove(mesh);mesh.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}});obstacleMeshes3D.delete(item)}}
  for(const o of items){if(o.hit)continue;let g=obstacleMeshes3D.get(o);if(!g){g=make3DItem(o);obstacleMeshes3D.set(o,g);obstacle3D.add(g)}
-  const z=-30+o.z*35;g.position.set((o.lane-1)*2.25,o.type==='coin'?1.05:o.type==='power'?1.15:0,z);
+  const z=-30+o.z*35;const baseY=.24;g.position.set((o.lane-1)*2.25,baseY+(o.type==='coin'?1.05:o.type==='power'?1.15:0),z);
   if(o.type==='coin'||o.type==='power'){g.rotation.y=worldClock*2.6;g.position.y+=Math.sin(worldClock*4+o.z*10)*.12}
   g.scale.setScalar(.48+o.z*.68);
  }
