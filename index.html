@@ -131,7 +131,7 @@ let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].cl
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='playing'){if(e.clientX<W*.33)move(-1);else if(e.clientX>W*.67)move(1);else if(e.clientY<H*.55)jump();else duck()}});
 
 /* REAL-TIME 3D WORLD */
-let renderer3D,scene3D,camera3D,player3D,obstacle3D,worldClock=0,road3D,stageLightCyan,stageLightPink,playerArms3D=[],playerLegs3D=[];const obstacleMeshes3D=new Map();
+let renderer3D,scene3D,camera3D,player3D,obstacle3D,worldClock=0,road3D,stageLightCyan,stageLightPink,playerArms3D=[],playerLegs3D=[],torso3D;const obstacleMeshes3D=new Map();
 function init3D(){
  const view=document.getElementById('threeD');
  renderer3D=new THREE.WebGLRenderer({canvas:view,antialias:true,alpha:true});
@@ -219,7 +219,7 @@ function init3D(){
  player3D=new THREE.Group();
  const mat=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.5});
  // Articulated character rig: torso, shoulder pivots, hip pivots and feet.
- const torso3D=new THREE.Group();torso3D.position.y=.02;player3D.add(torso3D);
+ torso3D=new THREE.Group();torso3D.position.y=.02;player3D.add(torso3D);
  const jacket=new THREE.Mesh(new THREE.BoxGeometry(.72,.92,.42),mat(0xf33d91,.2));jacket.position.y=1.25;jacket.castShadow=true;torso3D.add(jacket);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),mat(0xf2bd96));head.position.y=1.92;torso3D.add(head);
  const hair=new THREE.Mesh(new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x172338));hair.position.y=2.04;torso3D.add(hair);
