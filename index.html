@@ -143,11 +143,11 @@ function init3D(){
  const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-5,12,8);key.castShadow=true;scene3D.add(key);
  stageLightCyan=new THREE.PointLight(0x35eaff,24,38);stageLightCyan.position.set(-7,4,-12);scene3D.add(stageLightCyan);
  stageLightPink=new THREE.PointLight(0xff3d9b,20,35);stageLightPink.position.set(7,4,-22);scene3D.add(stageLightPink);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,115),new THREE.MeshStandardMaterial({color:0x101e31,metalness:.55,roughness:.55}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-37);floor.receiveShadow=true;scene3D.add(floor);
- road3D=new THREE.Mesh(new THREE.PlaneGeometry(9,110),new THREE.MeshStandardMaterial({color:0x17283b,metalness:.35,roughness:.65}));road3D.rotation.x=-Math.PI/2;road3D.position.set(0,0,-37);road3D.receiveShadow=true;scene3D.add(road3D);
- for(const x of [-1.5,1.5]){const line=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,110),new THREE.MeshBasicMaterial({color:0x42eafa}));line.position.set(x,.025,-37);scene3D.add(line)}
- for(const x of [-3.65,3.65]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,110),new THREE.MeshStandardMaterial({color:0x647d91,metalness:.85,roughness:.25}));rail.position.set(x,.06,-37);scene3D.add(rail)}
- for(let z=10;z>-100;z-=2.4){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(8,.08,.22),new THREE.MeshStandardMaterial({color:0x35485b}));sleeper.position.set(0,.02,z);scene3D.add(sleeper)}
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,115),new THREE.MeshStandardMaterial({color:0x101e31,metalness:.55,roughness:.55}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.16,-37);floor.receiveShadow=true;scene3D.add(floor);
+ road3D=new THREE.Mesh(new THREE.PlaneGeometry(9,110),new THREE.MeshStandardMaterial({color:0x17283b,metalness:.35,roughness:.65}));road3D.rotation.x=-Math.PI/2;road3D.position.set(0,.24,-37);road3D.receiveShadow=true;scene3D.add(road3D);
+ for(const x of [-1.5,1.5]){const line=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,110),new THREE.MeshBasicMaterial({color:0x42eafa}));line.position.set(x,.265,-37);scene3D.add(line)}
+ for(const x of [-3.65,3.65]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,110),new THREE.MeshStandardMaterial({color:0x647d91,metalness:.85,roughness:.25}));rail.position.set(x,.30,-37);scene3D.add(rail)}
+ for(let z=10;z>-100;z-=2.4){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(8,.08,.22),new THREE.MeshStandardMaterial({color:0x35485b}));sleeper.position.set(0,.27,z);scene3D.add(sleeper)}
  for(const side of [-1,1])for(let i=0;i<17;i++){
   const h=3+((i*7)%9),w=1.3+((i*3)%4)*.25;
   const building=new THREE.Mesh(new THREE.BoxGeometry(w,h,2.5+(i%3)),new THREE.MeshStandardMaterial({color:i%3===0?0x24304d:0x14273e,metalness:.45,roughness:.5,emissive:i%4===0?0x102d49:0x050b18}));
@@ -174,7 +174,7 @@ function init3D(){
    const pillar=new THREE.Mesh(new THREE.BoxGeometry(.62,5.3,.72),pillarMat);
    pillar.position.set(side*4.85,2.6,z-1.9);pillar.castShadow=true;scene3D.add(pillar);
    const base=new THREE.Mesh(new THREE.BoxGeometry(.82,.24,.9),darkMetal);
-   base.position.set(side*4.85,.14,z-1.9);scene3D.add(base);
+   base.position.set(side*4.85,.38,z-1.9);scene3D.add(base);
    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.08,1.25),new THREE.MeshBasicMaterial({color:i%2?0x42eafa:0xff4e9b}));
    lamp.position.set(side*4.82,4.9,z-1.9);scene3D.add(lamp);
    if(i%2===0){
@@ -212,23 +212,28 @@ function init3D(){
  // Cable conduits and platform-edge warning lights.
  for(const side of [-1,1]){
   const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,112,8),darkMetal);
-  pipe.rotation.x=Math.PI/2;pipe.position.set(side*4.55,4.55,-39);scene3D.add(pipe);
+  pipe.rotation.x=Math.PI/2;pipe.position.set(side*4.55,4.75,-39);scene3D.add(pipe);
   const edge=new THREE.Mesh(new THREE.BoxGeometry(.09,.045,112),new THREE.MeshBasicMaterial({color:0xffc84b}));
-  edge.position.set(side*4.35,.055,-39);scene3D.add(edge);
+  edge.position.set(side*4.35,.295,-39);scene3D.add(edge);
  }
  player3D=new THREE.Group();
  const mat=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.5});
- const jacket=new THREE.Mesh(new THREE.BoxGeometry(.72,.92,.42),mat(0xf33d91,.2));jacket.position.y=1.25;jacket.castShadow=true;player3D.add(jacket);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),mat(0xf2bd96));head.position.y=1.92;player3D.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x172338));hair.position.y=2.04;player3D.add(hair);
- const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.2),mat(0xffc84b,.35));pack.position.set(0,1.35,-.29);player3D.add(pack);
+ // Articulated character rig: torso, shoulder pivots, hip pivots and feet.
+ const torso3D=new THREE.Group();torso3D.position.y=.02;player3D.add(torso3D);
+ const jacket=new THREE.Mesh(new THREE.BoxGeometry(.72,.92,.42),mat(0xf33d91,.2));jacket.position.y=1.25;jacket.castShadow=true;torso3D.add(jacket);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),mat(0xf2bd96));head.position.y=1.92;torso3D.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x172338));hair.position.y=2.04;torso3D.add(hair);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.2),mat(0xffc84b,.35));pack.position.set(0,1.35,-.29);torso3D.add(pack);
  for(const side of [-1,1]){
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),mat(0xf2bd96));arm.position.set(side*.48,1.35,0);arm.rotation.z=side*.28;player3D.add(arm);playerArms3D.push(arm);
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,4,8),mat(0x223c59));leg.position.set(side*.2,.48,0);player3D.add(leg);playerLegs3D.push(leg);
-  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.13,.42),mat(0x55f5ec,.45));shoe.position.set(side*.2,.16,.08);player3D.add(shoe);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.43,1.62,0);torso3D.add(shoulder);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),mat(0xf2bd96));arm.position.y=-.29;arm.rotation.z=-side*.12;shoulder.add(arm);playerArms3D.push(shoulder);
+  const hip=new THREE.Group();hip.position.set(side*.2,.78,0);player3D.add(hip);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,4,8),mat(0x223c59));leg.position.y=-.29;hip.add(leg);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.13,.42),mat(0x55f5ec,.45));shoe.position.set(0,-.61,.1);hip.add(shoe);
+  playerLegs3D.push(hip);
  }
  const glow=new THREE.PointLight(0x42edff,3,5);glow.position.set(0,1,0);player3D.add(glow);
- player3D.position.set(0,0,5);scene3D.add(player3D);obstacle3D=new THREE.Group();scene3D.add(obstacle3D);
+ player3D.position.set(0,.24,5);scene3D.add(player3D);obstacle3D=new THREE.Group();scene3D.add(obstacle3D);
  addEventListener('resize',()=>{if(renderer3D){renderer3D.setSize(innerWidth,innerHeight);camera3D.aspect=innerWidth/innerHeight;camera3D.updateProjectionMatrix()}});
 }
 function make3DItem(o){
@@ -252,7 +257,7 @@ function make3DItem(o){
 }
 function draw3D(dt=1/60){
  if(!renderer3D)return;worldClock+=dt;const palettes=[{bg:0x081426,fog:0x081426,road:0x17283b,cyan:0x35eaff,pink:0xff3d9b},{bg:0x21132b,fog:0x21132b,road:0x30203a,cyan:0xffc857,pink:0xff4e9b},{bg:0x071c2d,fog:0x071c2d,road:0x12364a,cyan:0x35f2d0,pink:0x348cff},{bg:0x200e36,fog:0x200e36,road:0x302044,cyan:0x9d5cff,pink:0xff4e9b},{bg:0x241329,fog:0x241329,road:0x382033,cyan:0xff4e9b,pink:0xffd66b}];const pal=palettes[stage()-1];scene3D.background.setHex(pal.bg);scene3D.fog.color.setHex(pal.fog);road3D.material.color.setHex(pal.road);stageLightCyan.color.setHex(pal.cyan);stageLightPink.color.setHex(pal.pink);
- const running=playerY===0&&slideBlend<.08;const jumpHeight=playerY/95;const runBob=running?Math.abs(Math.sin(worldClock*12))*.045:0;player3D.position.x=(laneVisual-1)*2.25;player3D.position.y=jumpHeight-slideBlend*.42+runBob+landingPulse*.09;player3D.scale.y=1-slideBlend*.32-landingPulse*.12;player3D.rotation.z=clamp(-laneVelocity*1.9,-.22,.22);player3D.rotation.x=slideBlend*.16-jumpHeight*.045;playerArms3D.forEach((a,i)=>{const side=i===0?-1:1;const swing=running?Math.sin(worldClock*12+i*Math.PI)*.58:0;const airborne=jumpHeight>.12;a.rotation.x=swing+(airborne?-.9:0)+slideBlend*.65;a.rotation.z=side*(.28+(airborne?.35:0)-slideBlend*.12)});playerLegs3D.forEach((l,i)=>{const swing=running?Math.sin(worldClock*12+i*Math.PI)*.72:0;l.rotation.x=swing+(jumpHeight>.12?-.65:0)-slideBlend*.35});
+ const running=playerY===0&&slideBlend<.08;const jumpHeight=playerY/95;const runPhase=worldClock*12;const runBob=running?Math.abs(Math.sin(runPhase))*.055:0;player3D.position.x+=(laneVisual-1)*2.25-player3D.position.x;player3D.position.y=.24+jumpHeight+runBob+landingPulse*.11;player3D.rotation.z=clamp(-laneVelocity*2.15,-.3,.3);player3D.rotation.x=0;torso3D.position.y=.02-slideBlend*.48;torso3D.rotation.x=-slideBlend*.48-jumpHeight*.05;torso3D.rotation.z=clamp(-laneVelocity*.8,-.12,.12);playerArms3D.forEach((a,i)=>{const side=i===0?-1:1;const swing=running?Math.sin(runPhase+i*Math.PI)*.82:0;const airborne=jumpHeight>.12;a.rotation.x=swing+(airborne?-.95:0)+slideBlend*.95;a.rotation.z=side*(.12+(airborne?.42:0)-slideBlend*.18)});playerLegs3D.forEach((l,i)=>{const swing=running?Math.sin(runPhase+i*Math.PI)*.9:0;const airborne=jumpHeight>.12;l.rotation.x=swing+(airborne?(i===0?-.85:-.35):0)+slideBlend*(i===0?1.12:.82);l.rotation.z=(i===0?-.04:.04)+slideBlend*(i===0?-.12:.12)});
  camera3D.position.x+=(player3D.position.x*.12-camera3D.position.x)*.035;camera3D.lookAt(player3D.position.x*.12,1.1,-10);
  const live=new Set(items);
  for(const [item,mesh] of obstacleMeshes3D){if(!live.has(item)){obstacle3D.remove(mesh);mesh.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}});obstacleMeshes3D.delete(item)}}
